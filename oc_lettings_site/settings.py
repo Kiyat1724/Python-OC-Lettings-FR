@@ -3,6 +3,7 @@ import logging
 import os
 from pathlib import Path
 
+import dj_database_url
 import sentry_sdk
 from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.logging import LoggingIntegration
@@ -81,13 +82,24 @@ TEMPLATES = [
 WSGI_APPLICATION = 'oc_lettings_site.wsgi.application'
 
 
-# Base de données SQLite.
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'oc-lettings-site.sqlite3',
+# PostgreSQL lorsqu'une URL est fournie, SQLite sinon.
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(
+            DATABASE_URL,
+            conn_max_age=60,
+            conn_health_checks=True,
+        ),
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'oc-lettings-site.sqlite3',
+        },
+    }
 
 
 # Validation des mots de passe.
