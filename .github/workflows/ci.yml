@@ -58,3 +58,51 @@ jobs:
 
       - name: Construire l'image Docker
         run: docker build -t oc-lettings:ci .
+
+
+  deploy:
+    name: Publier l'image et demander le deploiement
+    needs: quality
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    concurrency:
+      group: render-production
+      cancel-in-progress: false
+
+    env:
+      IMAGE: docker.io/rouksaid/oc-lettings:${{ github.sha }}
+
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v7
+
+      - name: Se connecter a Docker Hub
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          printf '%s' "$DOCKERHUB_TOKEN" |
+            docker login docker.io \
+              --username "$DOCKERHUB_USERNAME" \
+              --password-stdin
+
+      - name: Construire l'image a publier
+        run: docker build -t "$IMAGE" .
+
+      - name: Publier l'image sur Docker Hub
+        run: docker push "$IMAGE"
+
+      - name: Demander le deploiement sur Render
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          curl --fail --silent --show-error \
+            --connect-timeout 15 \
+            --max-time 60 \
+            --get \
+            --data-urlencode "imgURL=$IMAGE" \
+            "$RENDER_DEPLOY_HOOK_URL" \
+            --output render-deploy-response.json
+          echo "Demande de deploiement acceptee par Render."
