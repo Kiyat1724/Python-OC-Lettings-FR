@@ -570,8 +570,39 @@ d’événements issus des tests.
 
 Une étape en échec fait échouer le job.
 
-Cette pipeline vérifie le projet ; elle ne publie pas encore d’image et
-ne déploie pas l’application.
+### Publication et déploiement continus
+
+Lors d’un push sur la branche `main`, le job de déploiement s’exécute
+uniquement après la réussite du job de vérification.
+
+Il effectue les opérations suivantes :
+
+1. Connexion à Docker Hub avec les secrets GitHub Actions.
+2. Construction de l’image Docker.
+3. Publication dans `rouksaid/oc-lettings`, avec le SHA complet du commit
+   comme tag.
+4. Appel du Deploy Hook Render avec l’adresse exacte de cette image.
+
+Les pull requests et les push sur les autres branches exécutent les
+vérifications, sans publier d’image ni déclencher de déploiement.
+
+Les secrets nécessaires sont :
+
+- `DOCKERHUB_USERNAME`
+- `DOCKERHUB_TOKEN`
+- `RENDER_DEPLOY_HOOK_URL`
+
+Leurs valeurs sont configurées dans les secrets du dépôt GitHub et ne
+doivent pas être enregistrées dans les fichiers du projet.
+
+Le succès du job de déploiement indique que Render a accepté la demande.
+La fin du déploiement se vérifie dans Render avec le statut
+« Deploy succeeded ».
+
+Site public : https://oc-lettings-muti.onrender.com/
+
+À cette étape, le service utilise une base SQLite temporaire sur Render.
+La connexion à PostgreSQL et le transfert des données restent à réaliser.
 
 Consulter les exécutions :
 
