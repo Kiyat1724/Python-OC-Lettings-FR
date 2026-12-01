@@ -601,8 +601,22 @@ La fin du déploiement se vérifie dans Render avec le statut
 
 Site public : https://oc-lettings-muti.onrender.com/
 
-À cette étape, le service utilise une base SQLite temporaire sur Render.
-La connexion à PostgreSQL et le transfert des données restent à réaliser.
+### Base de données
+
+En local, l’application utilise SQLite lorsque `DATABASE_URL` est absente.
+
+Sur Render, `DATABASE_URL` contient l’URL interne de la base PostgreSQL.
+Cette valeur est configurée dans les variables d’environnement du service
+web et ne doit pas être enregistrée dans Git.
+
+Les migrations sont appliquées automatiquement au démarrage du conteneur.
+
+Les données ont été transférées depuis SQLite vers PostgreSQL :
+5 utilisateurs, 6 adresses, 6 locations et 4 profils.
+Les listes et les fiches ont été vérifiées sur le site public.
+
+La base Render utilise l’offre Free et expire le 30 décembre 2026.
+Prévoir un export des données avant cette échéance.
 
 Consulter les exécutions :
 
