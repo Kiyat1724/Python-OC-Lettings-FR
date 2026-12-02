@@ -7,6 +7,14 @@ l'exploitation du projet Orange County Lettings.
 Le site permet de consulter des locations et des profils utilisateurs.
 Il est développé avec Django et déployé sous forme d'image Docker.
 
+Guides pratiques
+------------------------------------------------------------
+
+.. toctree::
+   :maxdepth: 2
+
+   installation
+
 Liens du projet
 ------------------------------------------------------------
 
