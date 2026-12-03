@@ -14,6 +14,7 @@ Guides pratiques
    :maxdepth: 2
 
    installation
+   tests
 
 Liens du projet
 ------------------------------------------------------------
