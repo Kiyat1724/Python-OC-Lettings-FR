@@ -668,5 +668,17 @@ la page 404 personnalisée et génère les avertissements suivants :
 La réception de ces logs a été vérifiée dans Sentry.
 Le détail de chaque log indique `environment: production`.
 
-Cette vérification concerne les logs. La réception d’une exception
-depuis le service de production reste à contrôler séparément.
+La réception d’une exception contrôlée a également été vérifiée
+depuis le service Render avec la commande Django `verify_sentry`.
+L’événement apparaît dans Sentry > Issues avec le message
+`Projet 13 : verification controlee des exceptions Sentry`,
+le niveau `error` et l’environnement `production`.
+
+Cette exception est volontairement capturée et transmise à Sentry :
+elle ne correspond pas à une panne du site.
+
+Après vérification, la commande temporaire `python verify_sentry_start.py`
+a été retirée du champ Docker Command de Render. Le démarrage normal
+défini dans le Dockerfile a été rétabli. Le déploiement a réussi
+et les 6 locations ainsi que les 4 profils sont toujours accessibles.
+
