@@ -652,3 +652,21 @@ https://oc-lettings-kiyat1724.readthedocs.io/fr/latest/
 
 Elle présente l’architecture, l’installation locale, les tests,
 Docker et le déploiement sur Render.
+
+## Vérification de Sentry en production
+
+Sentry est configuré sur Render avec les variables `SENTRY_DSN`
+et `SENTRY_ENVIRONMENT=production`. Leurs valeurs sont gérées
+dans l’environnement du service.
+
+La consultation d’une location et d’un profil inexistants affiche
+la page 404 personnalisée et génère les avertissements suivants :
+
+- `Location demandee introuvable.`
+- `Profil demande introuvable.`
+
+La réception de ces logs a été vérifiée dans Sentry.
+Le détail de chaque log indique `environment: production`.
+
+Cette vérification concerne les logs. La réception d’une exception
+depuis le service de production reste à contrôler séparément.
