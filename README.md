@@ -644,3 +644,11 @@ PRAGMA table_info(profiles_profile);
 SELECT user_id, favorite_city FROM profiles_profile;
 .quit
 ```
+## Documentation
+
+La documentation est publiée sur ReadTheDocs :
+
+https://oc-lettings-kiyat1724.readthedocs.io/fr/latest/
+
+Elle présente l’architecture, l’installation locale, les tests,
+Docker et le déploiement sur Render.
