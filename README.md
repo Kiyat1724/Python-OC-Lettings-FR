@@ -12,8 +12,10 @@ Projet réalisé dans le cadre du parcours Développeur Python d’OpenClassroom
 - Docker Desktop avec conteneurs Linux
 - GitHub Actions pour l’intégration continue
 
-Les versions exactes des dépendances sont enregistrées dans
-`requirements.txt`.
+Les dépendances sont déclarées dans `pyproject.toml`.
+Le fichier `uv.lock` verrouille les versions résolues, y compris
+les dépendances indirectes. Les groupes `dev` et `docs` regroupent
+les outils de vérification et de documentation.
 
 ## Architecture
 
@@ -38,12 +40,7 @@ git clone https://github.com/Kiyat1724/Python-OC-Lettings-FR.git
 cd Python-OC-Lettings-FR
 ```
 
-Les développements décrits ici sont actuellement sur la branche
-`feat/docker` :
-
-```bash
-git switch feat/docker
-```
+La branche principale et la branche par défaut du dépôt sont `main`.
 
 ### Créer l’environnement
 
@@ -63,18 +60,36 @@ Sous Linux/macOS :
 source .venv-modern/bin/activate
 ```
 
-Installer les dépendances :
+Indiquer à uv le chemin de cet environnement dans le terminal actuel.
+
+Sous Windows PowerShell :
+
+```powershell
+$env:UV_PROJECT_ENVIRONMENT = "$PWD\.venv-modern"
+```
+
+Sous Linux/macOS :
 
 ```bash
-uv pip install -r requirements.txt
+export UV_PROJECT_ENVIRONMENT="$PWD/.venv-modern"
 ```
+
+Installer les dépendances de l'application, des tests et de la documentation :
+
+```bash
+uv sync --locked --all-groups
+```
+
+L'option `--locked` refuse une installation si le verrouillage n'est plus
+cohérent avec `pyproject.toml`. Redéfinir `UV_PROJECT_ENVIRONMENT` lors
+de l'ouverture d'un nouveau terminal avant les commandes de projet uv.
 
 Vérifier l’installation :
 
 ```bash
 python --version
 python -m django --version
-uv pip check
+uv lock --check
 ```
 
 ### Configurer les variables d’environnement
@@ -248,10 +263,11 @@ Depuis la racine du projet :
 docker build -t oc-lettings:dev .
 ```
 
-LLe Dockerfile :
+Le Dockerfile :
 
 - utilise Python 3.14.7 ;
-- installe les dépendances avec uv 0.12.13 depuis `requirements.txt` ;
+- installe les dépendances de production avec uv 0.12.13 depuis
+  `pyproject.toml` et `uv.lock`, avec `uv sync --locked --no-dev` ;
 - copie le code du projet dans l’image ;
 - lance `docker_start.py` au démarrage du conteneur.
 
@@ -551,19 +567,23 @@ séparément par montage.
 Le workflow `.github/workflows/ci.yml` s’exécute sur les push et les
 pull requests.
 
-Il effectue les étapes suivantes :
+Le job `quality` effectue les étapes suivantes :
 
 1. Récupération du code.
 2. Installation de Python à partir de `.python-version`.
 3. Installation de uv 0.12.13.
-4. Installation des dépendances avec uv depuis `requirements.txt`.
-5. Vérification de leur compatibilité avec uv.
-6. Vérification de la configuration Django.
-7. Vérification des changements de modèles non migrés.
-8. Analyse Flake8.
-9. Collecte des fichiers statiques.
-10. Tests avec une couverture minimale de 80 %.
-11. Construction de l’image Docker.
+4. Installation avec `uv sync --locked --all-groups`.
+5. Vérification de la configuration Django.
+6. Vérification des changements de modèles non migrés.
+7. Analyse Flake8.
+8. Collecte des fichiers statiques.
+9. Tests avec un seuil automatisé de couverture de 80 %.
+10. Construction de la documentation Sphinx, sans avertissement accepté.
+
+Les commandes sont exécutées avec `uv run --no-sync` après la synchronisation.
+La construction Docker est réservée au job `deploy`.
+Ce job publie la même image sous les tags SHA du commit et `latest`.
+Le Deploy Hook Render reçoit la référence contenant le SHA du commit.
 
 Sentry est désactivé pendant ces vérifications pour éviter l’envoi
 d’événements issus des tests.

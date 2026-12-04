@@ -60,15 +60,37 @@ Vérifier l'interpréteur actif :
 Installer les dépendances
 ------------------------------------------------------------
 
-Dans l'environnement activé :
+Indiquer à uv le chemin de l'environnement dans le terminal actuel.
+
+Sous Windows PowerShell :
+
+.. code-block:: powershell
+
+   $env:UV_PROJECT_ENVIRONMENT = "$PWD\.venv-modern"
+
+Sous Linux ou macOS :
+
+.. code-block:: bash
+
+   export UV_PROJECT_ENVIRONMENT="$PWD/.venv-modern"
+
+Synchroniser l'application et les groupes de tests et de documentation :
 
 .. code-block:: console
 
-   uv pip install -r requirements.txt
-   uv pip check
+   uv sync --locked --all-groups
+   uv lock --check
 
-Le fichier requirements.txt fixe les versions des dépendances
-de l'application et de ses outils de vérification.
+Le fichier pyproject.toml déclare les dépendances directes.
+Le fichier uv.lock verrouille les versions résolues, y compris
+les dépendances indirectes. Les deux fichiers sont conservés dans Git.
+
+L'option --locked refuse de modifier le verrouillage pendant l'installation.
+Redéfinir UV_PROJECT_ENVIRONMENT dans chaque nouveau terminal avant
+les commandes de projet uv, pour continuer à utiliser .venv-modern.
+
+Après une modification volontaire des dépendances, uv lock met à jour
+le verrouillage. Vérifier les changements et les tests avant publication.
 
 Configurer Django
 ------------------------------------------------------------
@@ -147,11 +169,12 @@ http://127.0.0.1:8000/admin/.
 Construire la documentation
 ------------------------------------------------------------
 
-Installer les dépendances dédiées à la documentation :
+Les dépendances du groupe docs sont déjà installées avec --all-groups.
+Pour resynchroniser cet environnement avant de construire la documentation :
 
 .. code-block:: console
 
-   uv pip install -r docs/requirements.txt
+   uv sync --locked --all-groups
 
 Construire les pages HTML en traitant les avertissements comme des erreurs :
 

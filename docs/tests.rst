@@ -112,6 +112,13 @@ Vérifications automatisées
 ------------------------------------------------------------
 
 GitHub Actions lance les contrôles sur les push et les pull requests.
+Il prépare l'environnement avec uv sync --locked --all-groups, puis
+exécute les commandes avec uv run --no-sync. La construction Sphinx
+fait également partie des vérifications.
+
+Les tests et les migrations sont exclus du calcul de couverture.
+Le seuil automatisé est de 80 % ; le sujet demande un résultat
+strictement supérieur à 80 %. Vérifier le pourcentage exact du rapport.
 
 Si le job de vérification échoue, le job de publication et de
 déploiement ne s'exécute pas.

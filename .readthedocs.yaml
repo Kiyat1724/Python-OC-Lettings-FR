@@ -8,8 +8,9 @@ build:
 python:
   install:
     - method: uv
-      command: pip
-      requirements: docs/requirements.txt
+      command: sync
+      groups:
+        - docs
 
 sphinx:
   configuration: docs/conf.py

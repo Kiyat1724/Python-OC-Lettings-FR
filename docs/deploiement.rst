@@ -5,7 +5,13 @@ Fonctionnement de l'image
 ------------------------------------------------------------
 
 Le Dockerfile utilise Python 3.14.7 et uv 0.12.13.
-Les dépendances sont installées depuis requirements.txt.
+Les dépendances sont déclarées dans pyproject.toml et verrouillées
+dans uv.lock. La commande uv sync --locked --no-dev les installe
+dans /app/.venv. Les outils de développement et de documentation
+ne sont pas installés dans l'image de production.
+
+Le PATH contient /app/.venv/bin : Python et Gunicorn proviennent
+ainsi de cet environnement.
 
 Les environnements virtuels, les fichiers de configuration locaux,
 les bases SQLite et les pages de documentation générées sont exclus
@@ -94,8 +100,15 @@ Publication sur Docker Hub
 
 Le dépôt d'images public est rouksaid/oc-lettings.
 
-La CD utilise le SHA complet du commit comme tag.
-Ce tag permet de relier une image à une version précise du code.
+La CD publie une même image sous deux tags : le SHA complet du commit
+et latest. Le SHA relie l'image à une version précise du code.
+Le tag latest est mis à jour à chaque publication réussie par la pipeline.
+
+Pour récupérer l'image publiée sous latest :
+
+.. code-block:: console
+
+   docker pull rouksaid/oc-lettings:latest
 
 Pour récupérer une image publiée, remplacer SHA_COMPLET par le tag
 visible dans Docker Hub :
@@ -137,16 +150,17 @@ Pipeline CI/CD
 
 Le workflow .github/workflows/ci.yml définit deux jobs.
 
-Le job quality vérifie Django, les migrations, le style du code,
-les tests et la couverture, puis construit une image de vérification.
+Le job quality synchronise les dépendances avec uv sync --locked --all-groups.
+Il vérifie Django, les migrations, le style du code, les tests,
+la couverture et la construction Sphinx. Il ne construit pas d'image Docker.
 
 Le job deploy dépend de la réussite de quality.
 Il s'exécute uniquement pour un push sur main :
 
 1. Connexion à Docker Hub.
-2. Construction de l'image avec le SHA complet du commit comme tag.
-3. Publication de l'image.
-4. Appel du Deploy Hook Render avec le paramètre imgURL.
+2. Construction d'une image avec les tags SHA complet du commit et latest.
+3. Publication des deux tags sur Docker Hub.
+4. Appel du Deploy Hook Render avec imgURL contenant la référence SHA.
 
 Les secrets GitHub nécessaires sont :
 

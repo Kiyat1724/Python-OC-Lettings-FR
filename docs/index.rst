@@ -59,12 +59,15 @@ fichiers statiques, puis lance Gunicorn.
 Intégration et déploiement continus
 ------------------------------------------------------------
 
-GitHub Actions vérifie la configuration Django, les migrations,
-le style du code et les tests avec une couverture minimale de 80 %.
+GitHub Actions installe les dépendances depuis ``pyproject.toml``
+et ``uv.lock`` avec uv. Il vérifie la configuration Django, les migrations,
+le style du code, les tests avec un seuil de couverture de 80 %
+et la construction de la documentation Sphinx.
 
 Lors d'un push sur ``main``, après la réussite des vérifications,
 un second job construit et publie l'image sur Docker Hub.
-Le SHA complet du commit sert de tag.
+La même image reçoit le SHA complet du commit et le tag ``latest``.
+La construction Docker est effectuée uniquement dans ce second job.
 
 Ce job appelle ensuite le Deploy Hook Render pour demander
 le déploiement de cette image. La réussite finale du déploiement

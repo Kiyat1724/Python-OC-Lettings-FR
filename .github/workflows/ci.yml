@@ -33,28 +33,30 @@ jobs:
         with:
           version: "0.12.13"
           enable-cache: true
-          cache-dependency-glob: requirements.txt
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
 
-      - name: Installer les dependances avec uv
-        run: uv pip install --system -r requirements.txt
-
-      - name: Verifier les dependances
-        run: uv pip check --system
+      - name: Installer les dependances verrouillees
+        run: uv sync --locked --all-groups
 
       - name: Verifier la configuration Django
-        run: python manage.py check
+        run: uv run --no-sync python manage.py check
 
       - name: Verifier les migrations des modeles
-        run: python manage.py makemigrations --check --dry-run
+        run: uv run --no-sync python manage.py makemigrations --check --dry-run
 
       - name: Verifier le code avec Flake8
-        run: python -m flake8
+        run: uv run --no-sync python -m flake8
 
       - name: Collecter les fichiers statiques
-        run: python manage.py collectstatic --noinput
+        run: uv run --no-sync python manage.py collectstatic --noinput
 
       - name: Executer les tests et mesurer la couverture
-        run: python -m pytest --cov --cov-report=term-missing --cov-fail-under=80
+        run: uv run --no-sync python -m pytest --cov --cov-report=term-missing --cov-fail-under=80
+
+      - name: Construire la documentation
+        run: uv run --no-sync python -m sphinx -E -b html -W --keep-going docs docs/_build/html
 
   deploy:
     name: Publier l'image et demander le deploiement
