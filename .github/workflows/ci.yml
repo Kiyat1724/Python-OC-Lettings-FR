@@ -56,10 +56,6 @@ jobs:
       - name: Executer les tests et mesurer la couverture
         run: python -m pytest --cov --cov-report=term-missing --cov-fail-under=80
 
-      - name: Construire l'image Docker
-        run: docker build -t oc-lettings:ci .
-
-
   deploy:
     name: Publier l'image et demander le deploiement
     needs: quality
@@ -73,6 +69,7 @@ jobs:
 
     env:
       IMAGE: docker.io/rouksaid/oc-lettings:${{ github.sha }}
+      IMAGE_LATEST: docker.io/rouksaid/oc-lettings:latest
 
     steps:
       - name: Recuperer le code
@@ -88,11 +85,13 @@ jobs:
               --username "$DOCKERHUB_USERNAME" \
               --password-stdin
 
-      - name: Construire l'image a publier
-        run: docker build -t "$IMAGE" .
+      - name: Construire l'image avec les tags SHA et latest
+        run: docker build -t "$IMAGE" -t "$IMAGE_LATEST" .
 
-      - name: Publier l'image sur Docker Hub
-        run: docker push "$IMAGE"
+      - name: Publier les deux tags sur Docker Hub
+        run: |
+          docker push "$IMAGE"
+          docker push "$IMAGE_LATEST"
 
       - name: Demander le deploiement sur Render
         env:
