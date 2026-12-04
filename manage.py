@@ -1,8 +1,11 @@
+"""Exécuter les commandes de gestion du projet Django."""
+
 import os
 import sys
 
 
 def main():
+    """Configurer Django et exécuter la commande fournie dans sys.argv."""
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'oc_lettings_site.settings')
     try:
         from django.core.management import execute_from_command_line

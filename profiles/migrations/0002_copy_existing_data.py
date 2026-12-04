@@ -26,6 +26,7 @@ def copy_existing_data(apps, schema_editor):
 
 class Migration(migrations.Migration):
 
+    """Décrire les opérations et dépendances de cette migration."""
     dependencies = [
         ('profiles', '0001_initial'),
         ('oc_lettings_site', '0002_auto_20261029_1655'),

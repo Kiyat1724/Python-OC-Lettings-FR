@@ -1,3 +1,5 @@
+"""Exposer l’application Django aux serveurs compatibles WSGI."""
+
 import os
 
 from django.core.wsgi import get_wsgi_application

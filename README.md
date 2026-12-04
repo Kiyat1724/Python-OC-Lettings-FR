@@ -681,4 +681,3 @@ Après vérification, la commande temporaire `python verify_sentry_start.py`
 a été retirée du champ Docker Command de Render. Le démarrage normal
 défini dans le Dockerfile a été rétabli. Le déploiement a réussi
 et les 6 locations ainsi que les 4 profils sont toujours accessibles.
-

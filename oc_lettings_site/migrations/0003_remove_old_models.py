@@ -5,6 +5,7 @@ from django.db import migrations
 
 class Migration(migrations.Migration):
 
+    """Décrire les opérations et dépendances de cette migration."""
     dependencies = [
         ('oc_lettings_site', '0002_auto_20261029_1655'),
         ('lettings', '0002_copy_existing_data'),
