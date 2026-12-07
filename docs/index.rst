@@ -17,6 +17,7 @@ Guides pratiques
    installation
    tests
    deploiement
+   reference
 
 Liens du projet
 ------------------------------------------------------------
