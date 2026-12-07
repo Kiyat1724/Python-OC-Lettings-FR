@@ -13,6 +13,7 @@ Guides pratiques
 .. toctree::
    :maxdepth: 2
 
+   metier
    installation
    tests
    deploiement
